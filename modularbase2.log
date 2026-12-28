@@ -1,0 +1,11 @@
+⚠ [6653/6664] Replayed LonelyRunner.Basic
+info: ././././LonelyRunner/Basic.lean:58:25: Try this: ring_nf
+warning: ././././LonelyRunner/Basic.lean:58:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [6662/6664] Replayed LonelyRunner.FamilyBase
+warning: ././././LonelyRunner/FamilyBase.lean:46:2: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././LonelyRunner/FamilyBase.lean:54:2: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [6664/6664] Built LonelyRunner.ModularBase
+Build completed successfully.

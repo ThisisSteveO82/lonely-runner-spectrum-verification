@@ -1,0 +1,8 @@
+Lean 4.19.0 / Mathlib v4.19.0, complete project build successful.
+Stage 1: 431 theorem declarations. Stage 2 combined audit: 524 (93 additions).
+Family covers: nine 32 pieces, ten 35 pieces; all natural s>0.
+Root orbit counts: p13 (n9) 10, p17 (n10) 5, p19 (n10) 1.
+Raw first lift by root: 13: [85,109,145,145,157,109,173,141,173,197]; 17: [451,495,503,523,487]; 19: [347].
+Raw bit assignments: 5120+5120+1024=11264. Raw witnessless: 1434+2459+347=4240.
+Counts with multiplicity before parity/symmetry pruning. No completed prime tree asserted.
+The full combined audit accepts only the three usual standard axioms (or none).

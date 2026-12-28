@@ -1,0 +1,6 @@
+⚠ [6653/6656] Replayed LonelyRunner.Basic
+info: ././././LonelyRunner/Basic.lean:58:25: Try this: ring_nf
+warning: ././././LonelyRunner/Basic.lean:58:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [6656/6656] Built LonelyRunner.NormCover
+Build completed successfully.

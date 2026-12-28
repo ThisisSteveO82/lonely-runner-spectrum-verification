@@ -1,0 +1,4 @@
+PASS: 524 owned theorem declarations, all audited transitively.
+Allowed axiom names only: Classical.choice, Quot.sound, propext
+No axioms: 37; standard axioms only: 487.
+No sorryAx or compiler/native-evaluation axiom in any audited theorem.
