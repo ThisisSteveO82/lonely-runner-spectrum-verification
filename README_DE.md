@@ -1,29 +1,30 @@
-# Lean-Verifikation, Etappe 8: Endliche Erzeugerpaarprüfung
+# Lean Etappe 9: Die direkte Neunerlücke
 
-Die bisherigen geometrischen und modularen Beweise werden um eine formal
-abgesicherte endliche Suche erweitert.
+**Teilresultat, kein vollständiger Beweis von LowNineCore.**
 
-- Symmetriereduktion auf (1,2,...,9,r) mit 1 ≤ r ≤ 9.
-- Der zweite Erzeuger hat dieselben neun Beträge und einen zusätzlichen Betrag s.
-- Alle 81 geordneten Kombinationen (r,s) sowie beide globale Vorzeichen
-  werden berücksichtigt.
-- Lean beweist, dass keine kompatible Vervollständigung durch einen
-  Präfixtest abgeschnitten wird, und dass die rekursive Suche alle
-  Vervollständigungen erfasst.
-- Ein separater C++-Lauf verarbeitet rechnerisch 150.493.593.600 formale
-  Paare mit 4.898.919 besuchten Suchknoten; 612 Produktpaare, keine anderen.
-  Diese exakten Zählwerte stammen aus C++, nicht aus einem Lean-Zähltheorem.
-- Die native Lean-Prüfung prüft die notwendige Produktform, nicht die Zählwerte.
+Die direkte Suche unter 2/19 vermeidet die stärkere Acht-Geschwindigkeiten-
+Spektrumlücke. Stattdessen werden ein gewöhnlicher Acht-Geschwindigkeiten-
+Zeuge bei 1/9, die bereits geprüfte Koaleszenz-Konstruktion und die neue
+Kurzvektorschranke 171 * max|w_i| ≤ 2M verwendet.
 
-**Reproduktion:** Lean 4.19.0, mathlib v4.19.0; `./reproduce.sh`.
-Unabhängige Kontrolle: `g++ -O3 -fopenmp relaxed_reference.cpp -o /tmp/corepair && /tmp/corepair 10`.
+- 42 ausgewählte Primzahlbäume in C++ geschlossen (606.437.776 Lifts).
+- Sechs verschiedene Endrichtungen, nur die Folge (1,...,9) liegt unter 2/19.
+- Sechs ausgewählte Bäume unabhängig mit alternativer Wurzel-Normalisierung
+  und direkten Lifts reproduziert.
+- Lean: Skalierung, primitive Reduktion, geometrische Ebenenschranke unter
+  OrdinaryEight, Kurzvektorrückgewinnung und Primzahlabdeckung bei gegebener
+  Normschranke geprüft.
+- Der p=19-Baum vollständig in Lean geprüft: sechs Liftstufen (bis 1216);
+  die fünf nicht passenden Endrichtungen sind ebenfalls formal ausgeschlossen.
+- Der p=11-Pilot wurde am Ressourcenlimit beendet und ist nicht Bestandteil
+  der ausgewählten Primzahlabdeckung.
 
-Der analytische Eingang `LowNineCore` bleibt eine explizite Voraussetzung.
-Die modularen Klassifikationen bleiben auf Tupel beschränkt, welche die
-Primzahl 17 oder 19 vermeiden. Es wird keine vollständige Lösung behauptet.
-Die früheren Etappen sind mit ihren Dokumentations- und Prüfdateien enthalten.
+**Noch offen:** OrdinaryEight als formaler Satz, die analytische
+Herleitung der Normschranke 4.886.632.800 und die formale Prüfung der
+verbleibenden 41 Primzahlbäume. Die C++-Berechnung allein ersetzt diese
+Beweisschritte nicht. Für die geometrische Schranke ist OrdinaryEight
+ausreichend; die bisherige analytische Normherleitung verwendet die
+gewöhnlichen Schranken auch für kleinere Kardinalitäten.
 
-**Tatsächlicher Lauf:** Alle 81 Teilprüfungen erfolgreich; der zusammengesetzte
-Satz `core_pair_rigidity_native : CorePairRigidity` wurde von Lean akzeptiert.
-Die Axiomenprüfung erfasste 671 Kerntheoreme und 59 native Theoreme ohne
-`sorryAx`. Die nativen Prüfungen nutzen `Lean.ofReduceBool`.
+Reproduktion: Lean 4.19.0 / Mathlib v4.19.0, ./reproduce.sh.
+Option --rerun-direct wiederholt auch die C++-Läufe.

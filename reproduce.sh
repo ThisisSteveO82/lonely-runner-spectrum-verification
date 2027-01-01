@@ -2,27 +2,20 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 lean --version | tee /dev/stderr | grep -q 'version 4.19.0'
-sha256sum -c p19_data/SHA256SUMS.txt
-(cd p17_data && sha256sum -c SHA256SUMS.txt)
 mkdir -p verification_replay
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-if [[ "${1:-}" == "--regenerate" ]]; then
-  g++ -std=c++17 -O3 -march=native -fopenmp p17_certificate.cpp -o "$tmp/p17_certificate"
-  mkdir -p "$tmp/p17_data"
-  (cd "$tmp"; ./p17_certificate 17 16 1 800000 >generator.out 2>generator.log)
-  for f in p17_data/cert_*.txt; do cmp "$f" "$tmp/$f"; done
-  cp "$tmp/generator.log" verification_replay/generator_p17.log
+python3 verification_stage9/direct/check_direct_gap.py | tee verification_replay/direct_check.log
+python3 verification_stage9/direct/gen_p19.py | tee verification_replay/p19_generator.log
+for f in low9_p19_data/cert_*.txt; do cmp "$f" "verification_stage9/direct/p19_cert/$(basename "$f")"; done
+python3 generate_stage9_audit.py
+lake build LonelyRunner LonelyRunner.LowNineP19Native 2>&1 | tee verification_replay/build_stage9.log
+lake env lean AuditStage9.lean >verification_replay/core_axioms_stage9.log
+lake env lean AuditStage9Native.lean >verification_replay/native_axioms_stage9.log
+python3 generate_stage9_audit.py verification_replay/core_axioms_stage9.log verification_replay/native_axioms_stage9.log | tee verification_replay/axiom_summary_stage9.txt
+if [[ "${1:-}" == "--rerun-direct" ]]; then
+    cd verification_stage9/direct
+    g++ -std=c++17 -O3 -march=native -fopenmp low_nine_search.cpp -o /tmp/lr_low_nine_search
+    g++ -std=c++17 -O3 -march=native -fopenmp low_nine_audit.cpp -o /tmp/lr_low_nine_audit
+    for p in $(cat cover.txt); do /tmp/lr_low_nine_search "$p" 16 0 3000000 >"p$p.out" 2>"p$p.log"; done
+    for p in 13 17 19 23 29 211; do /tmp/lr_low_nine_audit "$p" 16 1 3000000 >"audit/p$p.out" 2>"audit/p$p.log"; done
+    python3 check_direct_gap.py
 fi
-python3 check_terminals.py | tee verification_replay/terminal_p19_python.log
-cp p17_directions.json "$tmp/p17_directions_original.json"
-python3 check_p17_terminals.py | tee verification_replay/terminal_p17_python.log
-cmp p17_directions.json "$tmp/p17_directions_original.json"
-python3 generate_p17.py "$tmp/lean"
-cmp LonelyRunner/P17Directions.lean "$tmp/lean/P17Directions.lean"
-cmp LonelyRunner/P17Native.lean "$tmp/lean/P17Native.lean"
-python3 generate_stage8_audit.py
-lake build LonelyRunner LonelyRunner.P19Consequence LonelyRunner.CorePairRigidityNative 2>&1 | tee verification_replay/build.log
-lake env lean AuditStage8.lean >verification_replay/core_axioms.log
-lake env lean AuditStage8Native.lean >verification_replay/native_axioms.log
-python3 generate_stage8_audit.py verification_replay/core_axioms.log verification_replay/native_axioms.log | tee verification_replay/axiom_summary.txt
