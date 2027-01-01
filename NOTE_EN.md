@@ -1,11 +1,61 @@
-# Lonely Runner, Lean Stage 2: parametric families and modular root/lift pilot
+# Stage 8 — finite signed-core rigidity
 
-28 December 2026 — Stephan Ogris, with OpenAI ChatGPT assistance.
+The finite combinatorial input from Stage 7 is reduced to an executable Boolean
+certificate. The definitions and proof use the original `CorePairRigidity`,
+not a weakened replacement.
 
-Partial verification only. The package extends the earlier Lean Stage 1 source and audits. It proves both consecutive-core infinite-family exact values, uniformly for every natural s>0: L(1,...,8,9s)=s/(9s+1) and L(1,...,9,10s)=s/(10s+1). The uniform lower witness is s/(ns+1). The upper argument uses 67 fixed rational core-interval pieces with a symbolic parameter in the peak neighborhoods. All actual times are covered via periodicity. The family shape and primitivity are also formalized.
+## Proof architecture
 
-The modular base, lift and root modules prove the grid witness equivalence, folding/sign and permutation invariance, scaling by a common unit with an explicit inverse, the two unpruned lifts, complete independent-bit generation, odd multiplier complement, even multiplier inheritance, hitting-set equivalence, empty-clause and disjoint-clause pruning, and last-slot logic. The short-direction rounding argument is formalized with the plane feasibility gap as an explicit assumption, including the 153 and 95 constants. No geometric plane gap or primitive direction reconstruction is claimed proved here.
+1. `CorePairSymmetry.lean`: every signed nine-core has one repeated magnitude
+   in 1,...,9. Reindex its ten coordinates and apply a common coordinate-wise
+   sign change to both generators. The first core becomes
+   (1,2,...,9,r). Such changes preserve the coalescence compatibility conditions,
+   and any nine-coordinate proportionality conclusion transports back.
+2. `CorePairChecker.lean`: a prefix is checked only on already assigned pairs
+   of indices, for both signs. Coincident forms are impossible. If some
+   completion could have a zero in a coalescence line, the check conservatively
+   retains the prefix. Otherwise every valid completion has scaled absolute
+   support 1,...,9. All known coordinates are at most nine times their gcd.
+   On a complete prefix, the gcd must be the true scale and every normalized
+   magnitude 1,...,9 must occur. The theorem `prefixOK_sound` proves that no
+   compatible completion is discarded.
+3. `CorePairSearch.lean`: both signed choices for each remaining magnitude
+   are covered, using a multiset consisting of 1,...,9 and one extra s.
+   The recursive soundness theorem proves that every compatible completion
+   satisfies the checked leaf conclusion if the Boolean search succeeds.
+   `canonical_of_jobs` connects the 81 jobs to the canonical statement and
+   `rigidity_of_canonical` transports it to arbitrary signed cores.
+4. `CorePairRow*Native.lean`: nine row checks, each containing nine jobs.
+   `CorePairRigidityNative.lean` assembles their results and connects the
+   finite rigidity statement to the ten-speed near-gap and to the previously
+   checked p=17/p=19 classification.
 
-The small-prime root pilot proves complete orbit coverage and orbit separation for p=13 (nine speeds, 10 root orbits), p=17 and p=19 (ten speeds, 5 and 1 root orbits). The actual-root bridge applies to arbitrary integer speeds under prime avoidance and non-feasibility at 1/n. The unpruned first-level bit generator is run from those ordered representatives: 5120, 5120 and 1024 raw assignments, respectively; 1434, 2459 and 347 have no modular witness at the child modulus. These are counts with multiplicity before further parity/normalization filters, not distinct canonical classes and not the original optimized C++ frontier sizes. A depth-first counting function has a proved specification in terms of the filter over the complete raw lift list. The initial attempt to kernel-evaluate long materialized lists overflowed the stack; the delivered recursive version builds successfully and uses `decide`, not `native_decide`.
+## Independent cross-check
 
-The root-to-canonical-child orbit transport for the entire optimized search, unit-lift normalization, parity/divisibility sieve, primitive direction recovery, all remaining root primes and later lift frontiers, geometric norm and plane gaps and lower-dimensional hypotheses remain to be formalized. No complete prime tree is certified closed by this stage. Consequently there is still no global formal classification, global norm maximum or publication/priority claim. See `README_DE.md` in the archive for the detailed scope and reproduction instructions.
+`relaxed_reference.cpp` uses the same conservative principle but a separate
+integer implementation, with both signs of the first entry and all 81 ordered
+duplicate pairs. It counts 150,493,593,600 formal full assignments,
+4,898,919 visited prefix nodes, 150,493,592,988 rejected assignments and
+612 surviving product pairs, no other pairs. The counts are a diagnostic from
+the C++ run, not the statement checked by Lean. The Lean Boolean search
+certifies the inclusion of all compatible pairs in the product form.
+The counts differ from the Stage 7 symmetry-reduced 162 because this run
+uses all ordered duplicate pairs and both global signs.
+
+## Scope
+
+The remaining analytic input is `LowNineCore`: for at most nine positive
+distinct speeds, loneliness strictly below 2/19 forces a scaled nine-core.
+The p=17/p=19 result also retains the explicit prime-avoidance hypothesis,
+positivity, distinctness and primitivity. It is not a proof of the entire
+ten-speed spectrum classification or the Lonely Runner Conjecture.
+
+The native finite checks rely on Lean's `native_decide` trust boundary
+(`Lean.ofReduceBool`); the symmetry, pruning and recursive soundness
+proofs do not depend on this native axiom. See the axiom audit.
+
+## Observed verification
+
+All 81 jobs succeeded, and the final assembly module built successfully in
+Lean 4.19.0. The axiom audit checked 671 core and 59 native theorem declarations;
+no `sorryAx` was found. The prior certificate data hashes also match.
